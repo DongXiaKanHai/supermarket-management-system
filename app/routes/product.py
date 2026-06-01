@@ -8,33 +8,37 @@ product_bp = Blueprint('product', __name__)
 @product_bp.route('/api/products', methods=['GET'])
 def get_products():
     # 查询参数
-    search_type = request.args.get('type', '')  # 查询类型：exact, fuzzy, range
+    search_type = request.args.get('type', '')  # 查询类型：search, range
     field = request.args.get('field', '')  # 查询字段
     value = request.args.get('value', '')  # 查询值
     value2 = request.args.get('value2', '')  # 范围查询结束值
     
     query = Product.query
     
-    if search_type == 'exact' and field and value:
-        # 精确查询
+    if search_type == 'search' and field and value:
+        # 智能搜索：先尝试精确匹配，无结果则模糊匹配
         if field == 'name':
-            query = query.filter_by(name=value)
+            exact_query = Product.query.filter_by(name=value)
+            if exact_query.first():
+                query = exact_query
+            else:
+                query = Product.query.filter(Product.name.like(f'%{value}%'))
         elif field == 'code':
-            query = query.filter_by(code=value)
+            exact_query = Product.query.filter_by(code=value)
+            if exact_query.first():
+                query = exact_query
+            else:
+                query = Product.query.filter(Product.code.like(f'%{value}%'))
         elif field == 'category':
-            query = query.filter_by(category=value)
+            exact_query = Product.query.filter_by(category=value)
+            if exact_query.first():
+                query = exact_query
+            else:
+                query = Product.query.filter(Product.category.like(f'%{value}%'))
         elif field == 'supplier_id':
-            query = query.filter_by(supplier_id=int(value))
-    elif search_type == 'fuzzy' and field and value:
-        # 模糊查询
-        if field == 'name':
-            query = query.filter(Product.name.like(f'%{value}%'))
-        elif field == 'code':
-            query = query.filter(Product.code.like(f'%{value}%'))
-        elif field == 'category':
-            query = query.filter(Product.category.like(f'%{value}%'))
+            query = Product.query.filter_by(supplier_id=int(value))
         elif field == 'description':
-            query = query.filter(Product.description.like(f'%{value}%'))
+            query = Product.query.filter(Product.description.like(f'%{value}%'))
     elif search_type == 'range' and field and value and value2:
         # 范围查询
         if field == 'price':

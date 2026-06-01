@@ -9,33 +9,41 @@ employee_bp = Blueprint('employee', __name__)
 @employee_bp.route('/api/employees', methods=['GET'])
 def get_employees():
     # 查询参数
-    search_type = request.args.get('type', '')  # 查询类型：exact, fuzzy, range
+    search_type = request.args.get('type', '')  # 查询类型：search, range
     field = request.args.get('field', '')  # 查询字段
     value = request.args.get('value', '')  # 查询值
     value2 = request.args.get('value2', '')  # 范围查询结束值
     
     query = Employee.query
     
-    if search_type == 'exact' and field and value:
-        # 精确查询
+    if search_type == 'search' and field and value:
+        # 智能搜索：先尝试精确匹配，无结果则模糊匹配
         if field == 'name':
-            query = query.filter_by(name=value)
+            exact_query = Employee.query.filter_by(name=value)
+            if exact_query.first():
+                query = exact_query
+            else:
+                query = Employee.query.filter(Employee.name.like(f'%{value}%'))
         elif field == 'position':
-            query = query.filter_by(position=value)
+            exact_query = Employee.query.filter_by(position=value)
+            if exact_query.first():
+                query = exact_query
+            else:
+                query = Employee.query.filter(Employee.position.like(f'%{value}%'))
         elif field == 'department':
-            query = query.filter_by(department=value)
-        elif field == 'status':
-            query = query.filter_by(status=value)
-    elif search_type == 'fuzzy' and field and value:
-        # 模糊查询
-        if field == 'name':
-            query = query.filter(Employee.name.like(f'%{value}%'))
-        elif field == 'position':
-            query = query.filter(Employee.position.like(f'%{value}%'))
+            exact_query = Employee.query.filter_by(department=value)
+            if exact_query.first():
+                query = exact_query
+            else:
+                query = Employee.query.filter(Employee.department.like(f'%{value}%'))
         elif field == 'email':
-            query = query.filter(Employee.email.like(f'%{value}%'))
-        elif field == 'department':
-            query = query.filter(Employee.department.like(f'%{value}%'))
+            exact_query = Employee.query.filter_by(email=value)
+            if exact_query.first():
+                query = exact_query
+            else:
+                query = Employee.query.filter(Employee.email.like(f'%{value}%'))
+        elif field == 'status':
+            query = Employee.query.filter_by(status=value)
     elif search_type == 'range' and field and value and value2:
         # 范围查询
         if field == 'salary':

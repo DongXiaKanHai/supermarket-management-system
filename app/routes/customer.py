@@ -8,35 +8,43 @@ customer_bp = Blueprint('customer', __name__)
 @customer_bp.route('/api/customers', methods=['GET'])
 def get_customers():
     # 查询参数
-    search_type = request.args.get('type', '')  # 查询类型：exact, fuzzy, range
+    search_type = request.args.get('type', '')  # 查询类型：search, range
     field = request.args.get('field', '')  # 查询字段
     value = request.args.get('value', '')  # 查询值
     value2 = request.args.get('value2', '')  # 范围查询结束值
     
     query = Customer.query
     
-    if search_type == 'exact' and field and value:
-        # 精确查询
+    if search_type == 'search' and field and value:
+        # 智能搜索：先尝试精确匹配，无结果则模糊匹配
         if field == 'name':
-            query = query.filter_by(name=value)
+            exact_query = Customer.query.filter_by(name=value)
+            if exact_query.first():
+                query = exact_query
+            else:
+                query = Customer.query.filter(Customer.name.like(f'%{value}%'))
         elif field == 'contact':
-            query = query.filter_by(contact=value)
+            exact_query = Customer.query.filter_by(contact=value)
+            if exact_query.first():
+                query = exact_query
+            else:
+                query = Customer.query.filter(Customer.contact.like(f'%{value}%'))
         elif field == 'phone':
-            query = query.filter_by(phone=value)
-        elif field == 'type':
-            query = query.filter_by(type=value)
-    elif search_type == 'fuzzy' and field and value:
-        # 模糊查询
-        if field == 'name':
-            query = query.filter(Customer.name.like(f'%{value}%'))
-        elif field == 'contact':
-            query = query.filter(Customer.contact.like(f'%{value}%'))
-        elif field == 'phone':
-            query = query.filter(Customer.phone.like(f'%{value}%'))
+            exact_query = Customer.query.filter_by(phone=value)
+            if exact_query.first():
+                query = exact_query
+            else:
+                query = Customer.query.filter(Customer.phone.like(f'%{value}%'))
         elif field == 'email':
-            query = query.filter(Customer.email.like(f'%{value}%'))
+            exact_query = Customer.query.filter_by(email=value)
+            if exact_query.first():
+                query = exact_query
+            else:
+                query = Customer.query.filter(Customer.email.like(f'%{value}%'))
         elif field == 'address':
-            query = query.filter(Customer.address.like(f'%{value}%'))
+            query = Customer.query.filter(Customer.address.like(f'%{value}%'))
+        elif field == 'type':
+            query = Customer.query.filter_by(type=value)
     elif search_type == 'range' and field and value and value2:
         # 范围查询（按创建时间）
         if field == 'created_at':

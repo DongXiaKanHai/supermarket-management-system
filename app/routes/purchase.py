@@ -9,29 +9,29 @@ purchase_bp = Blueprint('purchase', __name__)
 @purchase_bp.route('/api/purchase_orders', methods=['GET'])
 def get_purchase_orders():
     # 查询参数
-    search_type = request.args.get('type', '')  # 查询类型：exact, fuzzy, range
+    search_type = request.args.get('type', '')  # 查询类型：search, range
     field = request.args.get('field', '')  # 查询字段
     value = request.args.get('value', '')  # 查询值
     value2 = request.args.get('value2', '')  # 范围查询结束值
     
     query = PurchaseOrder.query
     
-    if search_type == 'exact' and field and value:
-        # 精确查询
+    if search_type == 'search' and field and value:
+        # 智能搜索：先尝试精确匹配，无结果则模糊匹配
         if field == 'order_no':
-            query = query.filter_by(order_no=value)
+            exact_query = PurchaseOrder.query.filter_by(order_no=value)
+            if exact_query.first():
+                query = exact_query
+            else:
+                query = PurchaseOrder.query.filter(PurchaseOrder.order_no.like(f'%{value}%'))
         elif field == 'supplier_id':
-            query = query.filter_by(supplier_id=int(value))
+            query = PurchaseOrder.query.filter_by(supplier_id=int(value))
         elif field == 'employee_id':
-            query = query.filter_by(employee_id=int(value))
+            query = PurchaseOrder.query.filter_by(employee_id=int(value))
         elif field == 'status':
-            query = query.filter_by(status=value)
-    elif search_type == 'fuzzy' and field and value:
-        # 模糊查询
-        if field == 'order_no':
-            query = query.filter(PurchaseOrder.order_no.like(f'%{value}%'))
+            query = PurchaseOrder.query.filter_by(status=value)
         elif field == 'remark':
-            query = query.filter(PurchaseOrder.remark.like(f'%{value}%'))
+            query = PurchaseOrder.query.filter(PurchaseOrder.remark.like(f'%{value}%'))
     elif search_type == 'range' and field and value and value2:
         # 范围查询
         if field == 'total_amount':

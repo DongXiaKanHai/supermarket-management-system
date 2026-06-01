@@ -92,8 +92,7 @@
                         <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
                             <select id="customer-search-type" onchange="updateCustomerSearchFields()" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
                                 <option value="">选择查询类型</option>
-                                <option value="exact">精确查询</option>
-                                <option value="fuzzy">模糊查询</option>
+                                <option value="search">智能搜索</option>
                                 <option value="range">范围查询</option>
                             </select>
                             <select id="customer-search-field" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
@@ -127,8 +126,7 @@
                         <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
                             <select id="product-search-type" onchange="updateProductSearchFields()" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
                                 <option value="">选择查询类型</option>
-                                <option value="exact">精确查询</option>
-                                <option value="fuzzy">模糊查询</option>
+                                <option value="search">智能搜索</option>
                                 <option value="range">范围查询</option>
                             </select>
                             <select id="product-search-field" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
@@ -162,8 +160,7 @@
                         <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
                             <select id="employee-search-type" onchange="updateEmployeeSearchFields()" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
                                 <option value="">选择查询类型</option>
-                                <option value="exact">精确查询</option>
-                                <option value="fuzzy">模糊查询</option>
+                                <option value="search">智能搜索</option>
                                 <option value="range">范围查询</option>
                             </select>
                             <select id="employee-search-field" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
@@ -197,8 +194,7 @@
                         <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
                             <select id="purchase-search-type" onchange="updatePurchaseSearchFields()" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
                                 <option value="">选择查询类型</option>
-                                <option value="exact">精确查询</option>
-                                <option value="fuzzy">模糊查询</option>
+                                <option value="search">智能搜索</option>
                                 <option value="range">范围查询</option>
                             </select>
                             <select id="purchase-search-field" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
@@ -920,23 +916,19 @@
             // 根据模块和查询类型设置字段选项
             const fields = {
                 customer: {
-                    exact: ['name', 'contact', 'phone', 'type'],
-                    fuzzy: ['name', 'contact', 'phone', 'email', 'address'],
+                    search: ['name', 'contact', 'phone', 'type', 'email', 'address'],
                     range: ['created_at']
                 },
                 product: {
-                    exact: ['name', 'code', 'category', 'supplier_id'],
-                    fuzzy: ['name', 'code', 'category', 'description'],
+                    search: ['name', 'code', 'category', 'supplier_id', 'description'],
                     range: ['price', 'stock', 'created_at']
                 },
                 employee: {
-                    exact: ['name', 'position', 'department', 'status'],
-                    fuzzy: ['name', 'position', 'email', 'department'],
+                    search: ['name', 'position', 'department', 'status', 'email'],
                     range: ['salary', 'hire_date', 'created_at']
                 },
                 purchase: {
-                    exact: ['order_no', 'supplier_id', 'employee_id', 'status'],
-                    fuzzy: ['order_no', 'remark'],
+                    search: ['order_no', 'supplier_id', 'employee_id', 'status', 'remark'],
                     range: ['total_amount', 'order_date']
                 }
             };
