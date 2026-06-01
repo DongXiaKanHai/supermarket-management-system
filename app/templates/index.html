@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>超市管理系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; }
+        .container { display: flex; min-height: 100vh; }
+        .sidebar { width: 220px; background: #2c3e50; color: white; padding: 20px; }
+        .sidebar h2 { margin-bottom: 30px; padding-bottom: 15px; border-bottom: 1px solid #34495e; }
+        .sidebar ul { list-style: none; }
+        .sidebar li { margin-bottom: 10px; }
+        .sidebar a { color: #ecf0f1; text-decoration: none; padding: 10px 15px; display: block; border-radius: 4px; }
+        .sidebar a:hover, .sidebar a.active { background: #34495e; }
+        .main { flex: 1; padding: 20px; }
+        .header { background: white; padding: 15px 20px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .header h1 { color: #2c3e50; font-size: 24px; }
+        .content { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .btn { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
+        .btn-primary { background: #3498db; color: white; }
+        .btn-primary:hover { background: #2980b9; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .btn-danger:hover { background: #c0392b; }
+        .btn-success { background: #27ae60; color: white; }
+        .btn-success:hover { background: #2ecc71; }
+        .btn-info { background: #17a2b8; color: white; }
+        .btn-info:hover { background: #138496; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #f8f9fa; font-weight: 600; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; }
+        .modal.active { display: flex; }
+        .modal-content { background: white; padding: 25px; border-radius: 8px; width: 450px; max-height: 90vh; overflow-y: auto; }
+        .modal-content h3 { margin-bottom: 20px; color: #2c3e50; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 500; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
+        .form-actions { margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px; }
+        .search-box { margin-bottom: 15px; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; width: 300px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 20px; }
+        .stat-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 8px; }
+        .stat-card:nth-child(2) { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .stat-card:nth-child(3) { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .stat-card:nth-child(4) { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .stat-card .value { font-size: 28px; font-weight: bold; }
+        .stat-card .label { font-size: 14px; opacity: 0.9; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h2>超市管理系统</h2>
+            <ul>
+                <li><a href="#home" class="nav-link active">首页</a></li>
+                <li><a href="#customers" class="nav-link">客户管理</a></li>
+                <li><a href="#products" class="nav-link">商品管理</a></li>
+                <li><a href="#employees" class="nav-link">员工管理</a></li>
+                <li><a href="#purchases" class="nav-link">采购管理</a></li>
+                <li><a href="#statistics" class="nav-link">统计查询</a></li>
+            </ul>
+        </div>
+        <div class="main">
+            <div class="header">
+                <h1 id="page-title">欢迎使用超市管理系统</h1>
+            </div>
+            <div class="content">
+                <!-- 首页 -->
+                <div id="home" class="tab-content active">
+                    <div class="stats-grid">
+                        <div class="stat-card"><div class="value" id="stat-products">0</div><div class="label">商品总数</div></div>
+                        <div class="stat-card"><div class="value" id="stat-suppliers">0</div><div class="label">供应商数量</div></div>
+                        <div class="stat-card"><div class="value" id="stat-employees">0</div><div class="label">员工数量</div></div>
+                        <div class="stat-card"><div class="value" id="stat-purchases">0</div><div class="label">采购订单</div></div>
+                    </div>
+                    <p style="margin-top: 20px; color: #666;">欢迎使用超市管理系统。请从左侧菜单选择功能模块进行操作。</p>
+                </div>
+
+                <!-- 客户管理 -->
+                <div id="customers" class="tab-content">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3>客户列表</h3>
+                        <div>
+                            <button class="btn btn-info" onclick="openSearchModal('customer')" style="margin-right: 10px;">高级查询</button>
+                            <button class="btn btn-primary" onclick="openCustomerModal()">添加客户</button>
+                        </div>
+                    </div>
+                    <div id="customer-search-panel" style="display: none; background: #f8f9fa; padding: 15px; border-radius: 4px; margin-bottom: 15px;">
+                        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                            <select id="customer-search-type" onchange="updateCustomerSearchFields()" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                                <option value="">选择查询类型</option>
+                                <option value="exact">精确查询</option>
+                                <option value="fuzzy">模糊查询</option>
+                                <option value="range">范围查询</option>
+                            </select>
+                            <select id="customer-search-field" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                                <option value="">选择字段</option>
+                            </select>
+                            <input type="text" id="customer-search-value" placeholder="查询值" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; width: 200px;">
+                            <input type="text" id="customer-search-value2" placeholder="结束值" style="display: none; padding: 8px; border: 1px solid #ddd; border-radius: 4px; width: 200px;">
+                            <button class="btn btn-primary" onclick="searchCustomers()">查询</button>
+                            <button class="btn" onclick="resetCustomerSearch()">重置</button>
+                        </div>
+                    </div>
+                    <input type="text" class="search-box" placeholder="快速搜索客户..." onkeyup="searchCustomersSimple()">
+                    <table>
+                        <thead>
+                            <tr><th>ID</th><th>名称</th><th>联系人</th><th>电话</th><th>类型</th><th>操作</th></tr>
+                        </thead>
+                        <tbody id="customer-table"></tbody>
+                    </table>
+                </div>
+
+                <!-- 商品管理 -->
+                <div id="products" class="tab-content">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3>商品列表</h3>
+                        <div>
+                            <button class="btn btn-info" onclick="openSearchModal('product')" style="margin-right: 10px;">高级查询</button>
+                            <button class="btn btn-primary" onclick="openProductModal()">添加商品</button>
+                        </div>
+                    </div>
+                    <div id="product-search-panel" style="display: none; background: #f8f9fa; padding: 15px; border-radius: 4px; margin-bottom: 15px;">
+                        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                            <select id="product-search-type" onchange="updateProductSearchFields()" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                                <option value="">选择查询类型</option>
+                                <option value="exact">精确查询</option>
+                                <option value="fuzzy">模糊查询</option>
+                                <option value="range">范围查询</option>
+                            </select>
+                            <select id="product-search-field" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                                <option value="">选择字段</option>
+                            </select>
+                            <input type="text" id="product-search-value" placeholder="查询值" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; width: 200px;">
+                            <input type="text" id="product-search-value2" placeholder="结束值" style="display: none; padding: 8px; border: 1px solid #ddd; border-radius: 4px; width: 200px;">
+                            <button class="btn btn-primary" onclick="searchProducts()">查询</button>
+                            <button class="btn" onclick="resetProductSearch()">重置</button>
+                        </div>
+                    </div>
+                    <input type="text" class="search-box" placeholder="快速搜索商品..." onkeyup="searchProductsSimple()">
+                    <table>
+                        <thead>
+                            <tr><th>ID</th><th>名称</th><th>编码</th><th>类别</th><th>价格</th><th>库存</th><th>供应商</th><th>操作</th></tr>
+                        </thead>
+                        <tbody id="product-table"></tbody>
+                    </table>
+                </div>
+
+                <!-- 员工管理 -->
+                <div id="employees" class="tab-content">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3>员工列表</h3>
+                        <div>
+                            <button class="btn btn-info" onclick="openSearchModal('employee')" style="margin-right: 10px;">高级查询</button>
+                            <button class="btn btn-primary" onclick="openEmployeeModal()">添加员工</button>
+                        </div>
+                    </div>
+                    <div id="employee-search-panel" style="display: none; background: #f8f9fa; padding: 15px; border-radius: 4px; margin-bottom: 15px;">
+                        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                            <select id="employee-search-type" onchange="updateEmployeeSearchFields()" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                                <option value="">选择查询类型</option>
+                                <option value="exact">精确查询</option>
+                                <option value="fuzzy">模糊查询</option>
+                                <option value="range">范围查询</option>
+                            </select>
+                            <select id="employee-search-field" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                                <option value="">选择字段</option>
+                            </select>
+                            <input type="text" id="employee-search-value" placeholder="查询值" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; width: 200px;">
+                            <input type="text" id="employee-search-value2" placeholder="结束值" style="display: none; padding: 8px; border: 1px solid #ddd; border-radius: 4px; width: 200px;">
+                            <button class="btn btn-primary" onclick="searchEmployees()">查询</button>
+                            <button class="btn" onclick="resetEmployeeSearch()">重置</button>
+                        </div>
+                    </div>
+                    <input type="text" class="search-box" placeholder="快速搜索员工..." onkeyup="searchEmployeesSimple()">
+                    <table>
+                        <thead>
+                            <tr><th>ID</th><th>姓名</th><th>职位</th><th>部门</th><th>薪资</th><th>状态</th><th>操作</th></tr>
+                        </thead>
+                        <tbody id="employee-table"></tbody>
+                    </table>
+                </div>
+
+                <!-- 采购管理 -->
+                <div id="purchases" class="tab-content">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3>采购订单</h3>
+                        <div>
+                            <button class="btn btn-info" onclick="openSearchModal('purchase')" style="margin-right: 10px;">高级查询</button>
+                            <button class="btn btn-primary" onclick="openPurchaseModal()">新建采购单</button>
+                        </div>
+                    </div>
+                    <div id="purchase-search-panel" style="display: none; background: #f8f9fa; padding: 15px; border-radius: 4px; margin-bottom: 15px;">
+                        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                            <select id="purchase-search-type" onchange="updatePurchaseSearchFields()" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                                <option value="">选择查询类型</option>
+                                <option value="exact">精确查询</option>
+                                <option value="fuzzy">模糊查询</option>
+                                <option value="range">范围查询</option>
+                            </select>
+                            <select id="purchase-search-field" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                                <option value="">选择字段</option>
+                            </select>
+                            <input type="text" id="purchase-search-value" placeholder="查询值" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; width: 200px;">
+                            <input type="text" id="purchase-search-value2" placeholder="结束值" style="display: none; padding: 8px; border: 1px solid #ddd; border-radius: 4px; width: 200px;">
+                            <button class="btn btn-primary" onclick="searchPurchases()">查询</button>
+                            <button class="btn" onclick="resetPurchaseSearch()">重置</button>
+                        </div>
+                    </div>
+                    <input type="text" class="search-box" placeholder="快速搜索订单号..." onkeyup="searchPurchasesSimple()">
+                    <table>
+                        <thead>
+                            <tr><th>订单号</th><th>供应商</th><th>经办人</th><th>日期</th><th>金额</th><th>状态</th><th>操作</th></tr>
+                        </thead>
+                        <tbody id="purchase-table"></tbody>
+                    </table>
+                </div>
+
+                <!-- 统计查询 -->
+                <div id="statistics" class="tab-content">
+                    <h3>数据统计</h3>
+                    
+                    <h4 style="margin-top: 20px;">员工统计</h4>
+                    <div class="stats-grid">
+                        <div class="stat-card"><div class="value" id="emp-total">0</div><div class="label">员工总数</div></div>
+                        <div class="stat-card"><div class="value" id="emp-active">0</div><div class="label">在职员工</div></div>
+                    </div>
+
+                    <h4 style="margin-top: 30px;">商品统计</h4>
+                    <div class="stats-grid">
+                        <div class="stat-card"><div class="value" id="prod-total">0</div><div class="label">商品种类</div></div>
+                        <div class="stat-card"><div class="value" id="prod-stock">0</div><div class="label">库存总量</div></div>
+                        <div class="stat-card"><div class="value" id="prod-value">0</div><div class="label">库存价值</div></div>
+                        <div class="stat-card"><div class="value" id="prod-low">0</div><div class="label">库存不足</div></div>
+                    </div>
+
+                    <h4 style="margin-top: 30px;">采购统计</h4>
+                    <div class="stats-grid">
+                        <div class="stat-card"><div class="value" id="pur-total">0</div><div class="label">订单总数</div></div>
+                        <div class="stat-card"><div class="value" id="pur-amount">0</div><div class="label">采购总额</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 客户编辑弹窗 -->
+    <div id="customer-modal" class="modal">
+        <div class="modal-content">
+            <h3 id="customer-modal-title">添加客户</h3>
+            <input type="hidden" id="customer-id">
+            <div class="form-group">
+                <label>名称</label>
+                <input type="text" id="customer-name" required>
+            </div>
+            <div class="form-group">
+                <label>联系人</label>
+                <input type="text" id="customer-contact">
+            </div>
+            <div class="form-group">
+                <label>电话</label>
+                <input type="text" id="customer-phone">
+            </div>
+            <div class="form-group">
+                <label>邮箱</label>
+                <input type="email" id="customer-email">
+            </div>
+            <div class="form-group">
+                <label>地址</label>
+                <textarea id="customer-address"></textarea>
+            </div>
+            <div class="form-group">
+                <label>类型</label>
+                <select id="customer-type">
+                    <option value="supplier">供应商</option>
+                    <option value="customer">客户</option>
+                </select>
+            </div>
+            <div class="form-actions">
+                <button class="btn" onclick="closeModal('customer-modal')">取消</button>
+                <button class="btn btn-primary" onclick="saveCustomer()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 商品编辑弹窗 -->
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <h3 id="product-modal-title">添加商品</h3>
+            <input type="hidden" id="product-id">
+            <div class="form-group">
+                <label>名称</label>
+                <input type="text" id="product-name" required>
+            </div>
+            <div class="form-group">
+                <label>编码</label>
+                <input type="text" id="product-code">
+            </div>
+            <div class="form-group">
+                <label>类别</label>
+                <input type="text" id="product-category">
+            </div>
+            <div class="form-group">
+                <label>单位</label>
+                <input type="text" id="product-unit" value="件">
+            </div>
+            <div class="form-group">
+                <label>价格</label>
+                <input type="number" id="product-price" required step="0.01">
+            </div>
+            <div class="form-group">
+                <label>库存</label>
+                <input type="number" id="product-stock" value="0">
+            </div>
+            <div class="form-group">
+                <label>最低库存</label>
+                <input type="number" id="product-min-stock" value="10">
+            </div>
+            <div class="form-group">
+                <label>供应商</label>
+                <select id="product-supplier"></select>
+            </div>
+            <div class="form-actions">
+                <button class="btn" onclick="closeModal('product-modal')">取消</button>
+                <button class="btn btn-primary" onclick="saveProduct()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 员工编辑弹窗 -->
+    <div id="employee-modal" class="modal">
+        <div class="modal-content">
+            <h3 id="employee-modal-title">添加员工</h3>
+            <input type="hidden" id="employee-id">
+            <div class="form-group">
+                <label>姓名</label>
+                <input type="text" id="employee-name" required>
+            </div>
+            <div class="form-group">
+                <label>职位</label>
+                <input type="text" id="employee-position">
+            </div>
+            <div class="form-group">
+                <label>电话</label>
+                <input type="text" id="employee-phone">
+            </div>
+            <div class="form-group">
+                <label>邮箱</label>
+                <input type="email" id="employee-email">
+            </div>
+            <div class="form-group">
+                <label>部门</label>
+                <input type="text" id="employee-department">
+            </div>
+            <div class="form-group">
+                <label>薪资</label>
+                <input type="number" id="employee-salary" step="0.01">
+            </div>
+            <div class="form-group">
+                <label>入职日期</label>
+                <input type="date" id="employee-hire-date">
+            </div>
+            <div class="form-group">
+                <label>状态</label>
+                <select id="employee-status">
+                    <option value="active">在职</option>
+                    <option value="inactive">离职</option>
+                </select>
+            </div>
+            <div class="form-actions">
+                <button class="btn" onclick="closeModal('employee-modal')">取消</button>
+                <button class="btn btn-primary" onclick="saveEmployee()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 采购单弹窗 -->
+    <div id="purchase-modal" class="modal">
+        <div class="modal-content">
+            <h3 id="purchase-modal-title">新建采购单</h3>
+            <input type="hidden" id="purchase-id">
+            <div class="form-group">
+                <label>供应商</label>
+                <select id="purchase-supplier" required></select>
+            </div>
+            <div class="form-group">
+                <label>经办人</label>
+                <select id="purchase-employee"></select>
+            </div>
+            <div class="form-group">
+                <label>备注</label>
+                <textarea id="purchase-remark"></textarea>
+            </div>
+            <div class="form-group">
+                <label>采购商品</label>
+                <div id="purchase-items">
+                    <div class="purchase-item">
+                        <select class="item-product" onchange="updateItemPrice(this)"></select>
+                        <input type="number" class="item-quantity" placeholder="数量" value="1" min="1">
+                        <input type="number" class="item-price" placeholder="单价" step="0.01" readonly>
+                        <span class="item-amount">0.00</span>
+                        <button class="btn btn-danger" onclick="removeItem(this)" style="padding: 4px 8px;">删除</button>
+                    </div>
+                </div>
+                <button class="btn btn-info" onclick="addPurchaseItem()" style="margin-top: 10px;">添加商品</button>
+            </div>
+            <div class="form-actions">
+                <button class="btn" onclick="closeModal('purchase-modal')">取消</button>
+                <button class="btn btn-primary" onclick="savePurchase()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '';
+
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+                const tabId = this.getAttribute('href').substring(1);
+                document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+                document.getElementById(tabId).classList.add('active');
+                document.getElementById('page-title').textContent = getPageTitle(tabId);
+                
+                if (tabId === 'home') loadStats();
+                else if (tabId === 'customers') loadCustomers();
+                else if (tabId === 'products') loadProducts();
+                else if (tabId === 'employees') loadEmployees();
+                else if (tabId === 'purchases') loadPurchases();
+                else if (tabId === 'statistics') loadStatistics();
+            });
+        });
+
+        function getPageTitle(tabId) {
+            const titles = {
+                home: '欢迎使用超市管理系统',
+                customers: '客户管理',
+                products: '商品管理',
+                employees: '员工管理',
+                purchases: '采购管理',
+                statistics: '统计查询'
+            };
+            return titles[tabId] || '超市管理系统';
+        }
+
+        async function fetchData(url, method = 'GET', data = null) {
+            const options = { method };
+            if (data) {
+                options.headers = { 'Content-Type': 'application/json' };
+                options.body = JSON.stringify(data);
+            }
+            const response = await fetch(`${API_BASE}${url}`, options);
+            return await response.json();
+        }
+
+        // 首页统计
+        async function loadStats() {
+            const [products, customers, employees, purchases] = await Promise.all([
+                fetchData('/api/products'),
+                fetchData('/api/customers'),
+                fetchData('/api/employees'),
+                fetchData('/api/purchase_orders')
+            ]);
+            document.getElementById('stat-products').textContent = products.length;
+            document.getElementById('stat-suppliers').textContent = customers.length;
+            document.getElementById('stat-employees').textContent = employees.length;
+            document.getElementById('stat-purchases').textContent = purchases.length;
+        }
+
+        // 客户管理
+        async function loadCustomers() {
+            const customers = await fetchData('/api/customers');
+            renderTable('customer-table', customers, renderCustomerRow);
+        }
+
+        function renderCustomerRow(c) {
+            return `<tr>
+                <td>${c.id}</td>
+                <td>${c.name}</td>
+                <td>${c.contact || '-'}</td>
+                <td>${c.phone || '-'}</td>
+                <td>${c.type === 'supplier' ? '供应商' : '客户'}</td>
+                <td>
+                    <button class="btn btn-info" onclick="editCustomer(${c.id})" style="padding: 4px 8px;">编辑</button>
+                    <button class="btn btn-danger" onclick="deleteCustomer(${c.id})" style="padding: 4px 8px;">删除</button>
+                </td>
+            </tr>`;
+        }
+
+        function openCustomerModal(customer = null) {
+            const modal = document.getElementById('customer-modal');
+            if (customer) {
+                document.getElementById('customer-modal-title').textContent = '编辑客户';
+                document.getElementById('customer-id').value = customer.id;
+                document.getElementById('customer-name').value = customer.name;
+                document.getElementById('customer-contact').value = customer.contact || '';
+                document.getElementById('customer-phone').value = customer.phone || '';
+                document.getElementById('customer-email').value = customer.email || '';
+                document.getElementById('customer-address').value = customer.address || '';
+                document.getElementById('customer-type').value = customer.type;
+            } else {
+                document.getElementById('customer-modal-title').textContent = '添加客户';
+                document.getElementById('customer-id').value = '';
+                document.getElementById('customer-name').value = '';
+                document.getElementById('customer-contact').value = '';
+                document.getElementById('customer-phone').value = '';
+                document.getElementById('customer-email').value = '';
+                document.getElementById('customer-address').value = '';
+                document.getElementById('customer-type').value = 'supplier';
+            }
+            modal.classList.add('active');
+        }
+
+        async function editCustomer(id) {
+            const customer = await fetchData(`/api/customers/${id}`);
+            openCustomerModal(customer);
+        }
+
+        async function saveCustomer() {
+            const id = document.getElementById('customer-id').value;
+            const data = {
+                name: document.getElementById('customer-name').value,
+                contact: document.getElementById('customer-contact').value,
+                phone: document.getElementById('customer-phone').value,
+                email: document.getElementById('customer-email').value,
+                address: document.getElementById('customer-address').value,
+                type: document.getElementById('customer-type').value
+            };
+            
+            if (id) await fetchData(`/api/customers/${id}`, 'PUT', data);
+            else await fetchData('/api/customers', 'POST', data);
+            
+            closeModal('customer-modal');
+            loadCustomers();
+        }
+
+        async function deleteCustomer(id) {
+            if (confirm('确定要删除此客户吗？')) {
+                await fetchData(`/api/customers/${id}`, 'DELETE');
+                loadCustomers();
+            }
+        }
+
+        // 商品管理
+        async function loadProducts() {
+            const products = await fetchData('/api/products');
+            renderTable('product-table', products, renderProductRow);
+        }
+
+        function renderProductRow(p) {
+            return `<tr>
+                <td>${p.id}</td>
+                <td>${p.name}</td>
+                <td>${p.code || '-'}</td>
+                <td>${p.category || '-'}</td>
+                <td>${p.price.toFixed(2)}</td>
+                <td style="${p.stock <= p.min_stock ? 'color: red;' : ''}">${p.stock}</td>
+                <td>${p.supplier_name || '-'}</td>
+                <td>
+                    <button class="btn btn-info" onclick="editProduct(${p.id})" style="padding: 4px 8px;">编辑</button>
+                    <button class="btn btn-danger" onclick="deleteProduct(${p.id})" style="padding: 4px 8px;">删除</button>
+                </td>
+            </tr>`;
+        }
+
+        function openProductModal(product = null) {
+            const modal = document.getElementById('product-modal');
+            loadSuppliersForSelect('product-supplier');
+            
+            if (product) {
+                document.getElementById('product-modal-title').textContent = '编辑商品';
+                document.getElementById('product-id').value = product.id;
+                document.getElementById('product-name').value = product.name;
+                document.getElementById('product-code').value = product.code || '';
+                document.getElementById('product-category').value = product.category || '';
+                document.getElementById('product-unit').value = product.unit;
+                document.getElementById('product-price').value = product.price;
+                document.getElementById('product-stock').value = product.stock;
+                document.getElementById('product-min-stock').value = product.min_stock;
+                document.getElementById('product-supplier').value = product.supplier_id || '';
+            } else {
+                document.getElementById('product-modal-title').textContent = '添加商品';
+                document.getElementById('product-id').value = '';
+                document.getElementById('product-name').value = '';
+                document.getElementById('product-code').value = '';
+                document.getElementById('product-category').value = '';
+                document.getElementById('product-unit').value = '件';
+                document.getElementById('product-price').value = '';
+                document.getElementById('product-stock').value = '0';
+                document.getElementById('product-min-stock').value = '10';
+                document.getElementById('product-supplier').value = '';
+            }
+            modal.classList.add('active');
+        }
+
+        async function editProduct(id) {
+            const product = await fetchData(`/api/products/${id}`);
+            openProductModal(product);
+        }
+
+        async function saveProduct() {
+            const id = document.getElementById('product-id').value;
+            const data = {
+                name: document.getElementById('product-name').value,
+                code: document.getElementById('product-code').value,
+                category: document.getElementById('product-category').value,
+                unit: document.getElementById('product-unit').value,
+                price: parseFloat(document.getElementById('product-price').value),
+                stock: parseInt(document.getElementById('product-stock').value),
+                min_stock: parseInt(document.getElementById('product-min-stock').value),
+                supplier_id: document.getElementById('product-supplier').value ? parseInt(document.getElementById('product-supplier').value) : null
+            };
+            
+            if (id) await fetchData(`/api/products/${id}`, 'PUT', data);
+            else await fetchData('/api/products', 'POST', data);
+            
+            closeModal('product-modal');
+            loadProducts();
+        }
+
+        async function deleteProduct(id) {
+            if (confirm('确定要删除此商品吗？')) {
+                await fetchData(`/api/products/${id}`, 'DELETE');
+                loadProducts();
+            }
+        }
+
+        // 员工管理
+        async function loadEmployees() {
+            const employees = await fetchData('/api/employees');
+            renderTable('employee-table', employees, renderEmployeeRow);
+        }
+
+        function renderEmployeeRow(e) {
+            return `<tr>
+                <td>${e.id}</td>
+                <td>${e.name}</td>
+                <td>${e.position || '-'}</td>
+                <td>${e.department || '-'}</td>
+                <td>${e.salary ? e.salary.toFixed(2) : '-'}</td>
+                <td style="${e.status === 'active' ? 'color: green;' : 'color: red;'}">${e.status === 'active' ? '在职' : '离职'}</td>
+                <td>
+                    <button class="btn btn-info" onclick="editEmployee(${e.id})" style="padding: 4px 8px;">编辑</button>
+                    <button class="btn btn-danger" onclick="deleteEmployee(${e.id})" style="padding: 4px 8px;">删除</button>
+                </td>
+            </tr>`;
+        }
+
+        function openEmployeeModal(employee = null) {
+            const modal = document.getElementById('employee-modal');
+            
+            if (employee) {
+                document.getElementById('employee-modal-title').textContent = '编辑员工';
+                document.getElementById('employee-id').value = employee.id;
+                document.getElementById('employee-name').value = employee.name;
+                document.getElementById('employee-position').value = employee.position || '';
+                document.getElementById('employee-phone').value = employee.phone || '';
+                document.getElementById('employee-email').value = employee.email || '';
+                document.getElementById('employee-department').value = employee.department || '';
+                document.getElementById('employee-salary').value = employee.salary || '';
+                document.getElementById('employee-hire-date').value = employee.hire_date || '';
+                document.getElementById('employee-status').value = employee.status;
+            } else {
+                document.getElementById('employee-modal-title').textContent = '添加员工';
+                document.getElementById('employee-id').value = '';
+                document.getElementById('employee-name').value = '';
+                document.getElementById('employee-position').value = '';
+                document.getElementById('employee-phone').value = '';
+                document.getElementById('employee-email').value = '';
+                document.getElementById('employee-department').value = '';
+                document.getElementById('employee-salary').value = '';
+                document.getElementById('employee-hire-date').value = '';
+                document.getElementById('employee-status').value = 'active';
+            }
+            modal.classList.add('active');
+        }
+
+        async function editEmployee(id) {
+            const employee = await fetchData(`/api/employees/${id}`);
+            openEmployeeModal(employee);
+        }
+
+        async function saveEmployee() {
+            const id = document.getElementById('employee-id').value;
+            const data = {
+                name: document.getElementById('employee-name').value,
+                position: document.getElementById('employee-position').value,
+                phone: document.getElementById('employee-phone').value,
+                email: document.getElementById('employee-email').value,
+                department: document.getElementById('employee-department').value,
+                salary: document.getElementById('employee-salary').value ? parseFloat(document.getElementById('employee-salary').value) : null,
+                hire_date: document.getElementById('employee-hire-date').value,
+                status: document.getElementById('employee-status').value
+            };
+            
+            if (id) await fetchData(`/api/employees/${id}`, 'PUT', data);
+            else await fetchData('/api/employees', 'POST', data);
+            
+            closeModal('employee-modal');
+            loadEmployees();
+        }
+
+        async function deleteEmployee(id) {
+            if (confirm('确定要删除此员工吗？')) {
+                await fetchData(`/api/employees/${id}`, 'DELETE');
+                loadEmployees();
+            }
+        }
+
+        // 采购管理
+        async function loadPurchases() {
+            const purchases = await fetchData('/api/purchase_orders');
+            renderTable('purchase-table', purchases, renderPurchaseRow);
+        }
+
+        function renderPurchaseRow(p) {
+            return `<tr>
+                <td>${p.order_no}</td>
+                <td>${p.supplier_name || '-'}</td>
+                <td>${p.employee_name || '-'}</td>
+                <td>${new Date(p.order_date).toLocaleDateString()}</td>
+                <td>${p.total_amount.toFixed(2)}</td>
+                <td>${p.status === 'completed' ? '已完成' : '待处理'}</td>
+                <td>
+                    <button class="btn btn-info" onclick="viewPurchase(${p.id})" style="padding: 4px 8px;">查看</button>
+                    <button class="btn btn-danger" onclick="deletePurchase(${p.id})" style="padding: 4px 8px;">删除</button>
+                </td>
+            </tr>`;
+        }
+
+        function openPurchaseModal(purchase = null) {
+            const modal = document.getElementById('purchase-modal');
+            loadSuppliersForSelect('purchase-supplier');
+            loadEmployeesForSelect('purchase-employee');
+            
+            document.getElementById('purchase-items').innerHTML = `
+                <div class="purchase-item">
+                    <select class="item-product" onchange="updateItemPrice(this)"></select>
+                    <input type="number" class="item-quantity" placeholder="数量" value="1" min="1" onchange="updateItemAmount(this)">
+                    <input type="number" class="item-price" placeholder="单价" step="0.01" readonly>
+                    <span class="item-amount">0.00</span>
+                    <button class="btn btn-danger" onclick="removeItem(this)" style="padding: 4px 8px;">删除</button>
+                </div>
+            `;
+            loadProductsForSelect(document.querySelector('.item-product'));
+            
+            if (purchase) {
+                document.getElementById('purchase-modal-title').textContent = '编辑采购单';
+                document.getElementById('purchase-id').value = purchase.id;
+                document.getElementById('purchase-supplier').value = purchase.supplier_id;
+                document.getElementById('purchase-employee').value = purchase.employee_id || '';
+                document.getElementById('purchase-remark').value = purchase.remark || '';
+            } else {
+                document.getElementById('purchase-modal-title').textContent = '新建采购单';
+                document.getElementById('purchase-id').value = '';
+                document.getElementById('purchase-supplier').value = '';
+                document.getElementById('purchase-employee').value = '';
+                document.getElementById('purchase-remark').value = '';
+            }
+            modal.classList.add('active');
+        }
+
+        async function loadSuppliersForSelect(selectId) {
+            const customers = await fetchData('/api/customers');
+            const select = document.getElementById(selectId);
+            select.innerHTML = '<option value="">请选择</option>';
+            customers.filter(c => c.type === 'supplier').forEach(c => {
+                select.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+            });
+        }
+
+        async function loadEmployeesForSelect(selectId) {
+            const employees = await fetchData('/api/employees');
+            const select = document.getElementById(selectId);
+            select.innerHTML = '<option value="">请选择</option>';
+            employees.forEach(e => {
+                select.innerHTML += `<option value="${e.id}">${e.name}</option>`;
+            });
+        }
+
+        async function loadProductsForSelect(select) {
+            const products = await fetchData('/api/products');
+            select.innerHTML = '<option value="">请选择商品</option>';
+            products.forEach(p => {
+                select.innerHTML += `<option value="${p.id}" data-price="${p.price}">${p.name} (${p.code})</option>`;
+            });
+        }
+
+        function updateItemPrice(select) {
+            const price = select.options[select.selectedIndex].dataset.price;
+            const item = select.parentElement;
+            item.querySelector('.item-price').value = price || '';
+            updateItemAmount(item.querySelector('.item-quantity'));
+        }
+
+        function updateItemAmount(input) {
+            const item = input.parentElement;
+            const quantity = parseFloat(item.querySelector('.item-quantity').value) || 0;
+            const price = parseFloat(item.querySelector('.item-price').value) || 0;
+            item.querySelector('.item-amount').textContent = (quantity * price).toFixed(2);
+        }
+
+        function addPurchaseItem() {
+            const itemsContainer = document.getElementById('purchase-items');
+            const newItem = document.createElement('div');
+            newItem.className = 'purchase-item';
+            newItem.innerHTML = `
+                <select class="item-product" onchange="updateItemPrice(this)"></select>
+                <input type="number" class="item-quantity" placeholder="数量" value="1" min="1" onchange="updateItemAmount(this)">
+                <input type="number" class="item-price" placeholder="单价" step="0.01" readonly>
+                <span class="item-amount">0.00</span>
+                <button class="btn btn-danger" onclick="removeItem(this)" style="padding: 4px 8px;">删除</button>
+            `;
+            itemsContainer.appendChild(newItem);
+            loadProductsForSelect(newItem.querySelector('.item-product'));
+        }
+
+        function removeItem(btn) {
+            const items = document.querySelectorAll('.purchase-item');
+            if (items.length > 1) {
+                btn.parentElement.remove();
+            }
+        }
+
+        async function savePurchase() {
+            const id = document.getElementById('purchase-id').value;
+            const items = [];
+            document.querySelectorAll('.purchase-item').forEach(item => {
+                const productId = item.querySelector('.item-product').value;
+                if (productId) {
+                    items.push({
+                        product_id: parseInt(productId),
+                        quantity: parseInt(item.querySelector('.item-quantity').value),
+                        unit_price: parseFloat(item.querySelector('.item-price').value)
+                    });
+                }
+            });
+            
+            const data = {
+                supplier_id: parseInt(document.getElementById('purchase-supplier').value),
+                employee_id: document.getElementById('purchase-employee').value ? parseInt(document.getElementById('purchase-employee').value) : null,
+                remark: document.getElementById('purchase-remark').value,
+                items
+            };
+            
+            if (id) await fetchData(`/api/purchase_orders/${id}`, 'PUT', data);
+            else await fetchData('/api/purchase_orders', 'POST', data);
+            
+            closeModal('purchase-modal');
+            loadPurchases();
+        }
+
+        async function viewPurchase(id) {
+            const purchase = await fetchData(`/api/purchase_orders/${id}`);
+            let itemsHtml = '<h4>采购商品</h4><table><tr><th>商品</th><th>数量</th><th>单价</th><th>金额</th></tr>';
+            purchase.items.forEach(item => {
+                itemsHtml += `<tr><td>${item.product_name}</td><td>${item.quantity}</td><td>${item.unit_price.toFixed(2)}</td><td>${item.amount.toFixed(2)}</td></tr>`;
+            });
+            itemsHtml += '</table>';
+            alert(`订单号: ${purchase.order_no}\n供应商: ${purchase.supplier_name}\n经办人: ${purchase.employee_name}\n日期: ${new Date(purchase.order_date).toLocaleDateString()}\n总金额: ${purchase.total_amount.toFixed(2)}\n\n${itemsHtml}`);
+        }
+
+        async function deletePurchase(id) {
+            if (confirm('确定要删除此采购单吗？')) {
+                await fetchData(`/api/purchase_orders/${id}`, 'DELETE');
+                loadPurchases();
+            }
+        }
+
+        // 统计查询
+        async function loadStatistics() {
+            const [empStats, prodStats, purStats] = await Promise.all([
+                fetchData('/api/statistics/employees'),
+                fetchData('/api/statistics/products'),
+                fetchData('/api/statistics/purchases')
+            ]);
+            
+            document.getElementById('emp-total').textContent = empStats.total;
+            document.getElementById('emp-active').textContent = empStats.active;
+            document.getElementById('prod-total').textContent = prodStats.total;
+            document.getElementById('prod-stock').textContent = prodStats.total_stock;
+            document.getElementById('prod-value').textContent = prodStats.total_value.toFixed(2);
+            document.getElementById('prod-low').textContent = prodStats.low_stock;
+            document.getElementById('pur-total').textContent = purStats.total_orders;
+            document.getElementById('pur-amount').textContent = purStats.total_amount.toFixed(2);
+        }
+
+        // 通用函数
+        function renderTable(tableId, data, renderFn) {
+            const table = document.getElementById(tableId);
+            table.innerHTML = data.map(renderFn).join('');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // 高级查询功能
+        function openSearchModal(module) {
+            const panel = document.getElementById(`${module}-search-panel`);
+            panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+            if (panel.style.display === 'block') {
+                updateSearchFields(module);
+            }
+        }
+
+        function updateSearchFields(module) {
+            const searchType = document.getElementById(`${module}-search-type`).value;
+            const fieldSelect = document.getElementById(`${module}-search-field`);
+            const value2Input = document.getElementById(`${module}-search-value2`);
+            
+            // 清空字段选项
+            fieldSelect.innerHTML = '<option value="">选择字段</option>';
+            
+            // 根据模块和查询类型设置字段选项
+            const fields = {
+                customer: {
+                    exact: ['name', 'contact', 'phone', 'type'],
+                    fuzzy: ['name', 'contact', 'phone', 'email', 'address'],
+                    range: ['created_at']
+                },
+                product: {
+                    exact: ['name', 'code', 'category', 'supplier_id'],
+                    fuzzy: ['name', 'code', 'category', 'description'],
+                    range: ['price', 'stock', 'created_at']
+                },
+                employee: {
+                    exact: ['name', 'position', 'department', 'status'],
+                    fuzzy: ['name', 'position', 'email', 'department'],
+                    range: ['salary', 'hire_date', 'created_at']
+                },
+                purchase: {
+                    exact: ['order_no', 'supplier_id', 'employee_id', 'status'],
+                    fuzzy: ['order_no', 'remark'],
+                    range: ['total_amount', 'order_date']
+                }
+            };
+            
+            const fieldLabels = {
+                name: '名称', contact: '联系人', phone: '电话', type: '类型', email: '邮箱', address: '地址',
+                code: '编码', category: '类别', supplier_id: '供应商 ID', description: '描述',
+                price: '价格', stock: '库存', position: '职位', department: '部门', status: '状态',
+                salary: '薪资', hire_date: '入职日期', order_no: '订单号', employee_id: '员工 ID',
+                total_amount: '总金额', order_date: '订单日期', created_at: '创建时间'
+            };
+            
+            if (fields[module] && fields[module][searchType]) {
+                fields[module][searchType].forEach(field => {
+                    fieldSelect.innerHTML += `<option value="${field}">${fieldLabels[field] || field}</option>`;
+                });
+            }
+            
+            // 范围查询显示第二个值输入框
+            value2Input.style.display = searchType === 'range' ? 'inline-block' : 'none';
+        }
+
+        function updateCustomerSearchFields() { updateSearchFields('customer'); }
+        function updateProductSearchFields() { updateSearchFields('product'); }
+        function updateEmployeeSearchFields() { updateSearchFields('employee'); }
+        function updatePurchaseSearchFields() { updateSearchFields('purchase'); }
+
+        async function searchCustomers() {
+            const searchType = document.getElementById('customer-search-type').value;
+            const field = document.getElementById('customer-search-field').value;
+            const value = document.getElementById('customer-search-value').value;
+            const value2 = document.getElementById('customer-search-value2').value;
+            
+            if (!searchType || !field || !value) {
+                alert('请填写完整的查询条件');
+                return;
+            }
+            
+            const params = new URLSearchParams({ type: searchType, field, value });
+            if (value2) params.append('value2', value2);
+            
+            const customers = await fetchData(`/api/customers?${params}`);
+            renderTable('customer-table', customers, renderCustomerRow);
+        }
+
+        async function searchProducts() {
+            const searchType = document.getElementById('product-search-type').value;
+            const field = document.getElementById('product-search-field').value;
+            const value = document.getElementById('product-search-value').value;
+            const value2 = document.getElementById('product-search-value2').value;
+            
+            if (!searchType || !field || !value) {
+                alert('请填写完整的查询条件');
+                return;
+            }
+            
+            const params = new URLSearchParams({ type: searchType, field, value });
+            if (value2) params.append('value2', value2);
+            
+            const products = await fetchData(`/api/products?${params}`);
+            renderTable('product-table', products, renderProductRow);
+        }
+
+        async function searchEmployees() {
+            const searchType = document.getElementById('employee-search-type').value;
+            const field = document.getElementById('employee-search-field').value;
+            const value = document.getElementById('employee-search-value').value;
+            const value2 = document.getElementById('employee-search-value2').value;
+            
+            if (!searchType || !field || !value) {
+                alert('请填写完整的查询条件');
+                return;
+            }
+            
+            const params = new URLSearchParams({ type: searchType, field, value });
+            if (value2) params.append('value2', value2);
+            
+            const employees = await fetchData(`/api/employees?${params}`);
+            renderTable('employee-table', employees, renderEmployeeRow);
+        }
+
+        async function searchPurchases() {
+            const searchType = document.getElementById('purchase-search-type').value;
+            const field = document.getElementById('purchase-search-field').value;
+            const value = document.getElementById('purchase-search-value').value;
+            const value2 = document.getElementById('purchase-search-value2').value;
+            
+            if (!searchType || !field || !value) {
+                alert('请填写完整的查询条件');
+                return;
+            }
+            
+            const params = new URLSearchParams({ type: searchType, field, value });
+            if (value2) params.append('value2', value2);
+            
+            const purchases = await fetchData(`/api/purchase_orders?${params}`);
+            renderTable('purchase-table', purchases, renderPurchaseRow);
+        }
+
+        function resetCustomerSearch() {
+            document.getElementById('customer-search-type').value = '';
+            document.getElementById('customer-search-field').innerHTML = '<option value="">选择字段</option>';
+            document.getElementById('customer-search-value').value = '';
+            document.getElementById('customer-search-value2').value = '';
+            loadCustomers();
+        }
+
+        function resetProductSearch() {
+            document.getElementById('product-search-type').value = '';
+            document.getElementById('product-search-field').innerHTML = '<option value="">选择字段</option>';
+            document.getElementById('product-search-value').value = '';
+            document.getElementById('product-search-value2').value = '';
+            loadProducts();
+        }
+
+        function resetEmployeeSearch() {
+            document.getElementById('employee-search-type').value = '';
+            document.getElementById('employee-search-field').innerHTML = '<option value="">选择字段</option>';
+            document.getElementById('employee-search-value').value = '';
+            document.getElementById('employee-search-value2').value = '';
+            loadEmployees();
+        }
+
+        function resetPurchaseSearch() {
+            document.getElementById('purchase-search-type').value = '';
+            document.getElementById('purchase-search-field').innerHTML = '<option value="">选择字段</option>';
+            document.getElementById('purchase-search-value').value = '';
+            document.getElementById('purchase-search-value2').value = '';
+            loadPurchases();
+        }
+
+        // 简单搜索（前端模糊搜索）
+        function searchCustomersSimple() {
+            const keyword = document.querySelector('#customers .search-box').value.toLowerCase();
+            document.querySelectorAll('#customer-table tr').forEach(row => {
+                row.style.display = row.textContent.toLowerCase().includes(keyword) ? '' : 'none';
+            });
+        }
+
+        function searchProductsSimple() {
+            const keyword = document.querySelector('#products .search-box').value.toLowerCase();
+            document.querySelectorAll('#product-table tr').forEach(row => {
+                row.style.display = row.textContent.toLowerCase().includes(keyword) ? '' : 'none';
+            });
+        }
+
+        function searchEmployeesSimple() {
+            const keyword = document.querySelector('#employees .search-box').value.toLowerCase();
+            document.querySelectorAll('#employee-table tr').forEach(row => {
+                row.style.display = row.textContent.toLowerCase().includes(keyword) ? '' : 'none';
+            });
+        }
+
+        function searchPurchasesSimple() {
+            const keyword = document.querySelector('#purchases .search-box').value.toLowerCase();
+            document.querySelectorAll('#purchase-table tr').forEach(row => {
+                row.style.display = row.textContent.toLowerCase().includes(keyword) ? '' : 'none';
+            });
+        }
+
+        loadStats();
+    </script>
+</body>
+</html>
